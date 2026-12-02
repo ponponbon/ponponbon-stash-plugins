@@ -17,11 +17,11 @@
 - id: performer_name_sync
   name: performer_name_sync
   metadata:
-    description: Sets romanized performer names from JavStash and enriches from StashDB
-  version: "1.26-63b9731"
-  date: "2026-11-07 20:09:48"
+    description: "Sets romanized performer names from JavStash and enriches from StashDB"
+  version: "1.27-a9ce08e"
+  date: "2026-12-02 20:44:48"
   path: performer_name_sync.zip
-  sha256: d9069cf92372315d27e29b922cd4c76f04bdf494645d9b2d464cb97f2fb354d6
+  sha256: ebd3e238b796a30861baeabe4dfa6ef72d31dbaa539afb26abd1f64db04acaf9
 - id: performer_cleanup
   name: performer_cleanup
   metadata:
