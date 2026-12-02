@@ -924,13 +924,19 @@ def main():
     handler.setLevel(logging.DEBUG)
     logger.addHandler(handler)
 
-    stash = StashInterface({
+    conn = {
         'scheme': scheme,
         'host': host,
         'port': port,
         'ApiKey': api_key,
         'logger': logger,
-    })
+    }
+    # Stash passes plugins a session cookie, not an API key (plugin settings are
+    # never included in args), so the cookie is what authenticates us when
+    # Stash login is enabled.
+    if server.get('SessionCookie'):
+        conn['SessionCookie'] = server['SessionCookie']
+    stash = StashInterface(conn)
 
     process(stash, dry_run)
     print(json.dumps({'output': 'ok'}))
