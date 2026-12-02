@@ -30,3 +30,12 @@
   date: "2026-12-02 20:44:57"
   path: performer_cleanup.zip
   sha256: 5c41d96f77c068653ba6031a5c57cf89753d43a5d71f67ce671057acbb416ea6
+
+- id: identify_by_code
+  name: identify_by_code
+  metadata:
+    description: "Identifies unmatched scenes by searching stash-box for the code in the filename"
+  version: "1.1-2a24e3b"
+  date: "2026-12-02 20:45:11"
+  path: identify_by_code.zip
+  sha256: 852c9cffba11e5c801f7fec35af7d8704f2420835d6c66b450041b67c6bf475d

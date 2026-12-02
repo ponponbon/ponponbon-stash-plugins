@@ -4,7 +4,7 @@ description: >-
   the filename (e.g. PYM-547), like a manual Tagger search. Applies a result only
   when exactly one result has that exact code, and follows your saved Identify
   defaults (sources, field strategies, create-missing, cover image). Run Preview first.
-version: "1.0"
+version: "1.1-2a24e3b"
 url: https://github.com/ponponbon/ponponbon-stash-plugins
 
 exec:
