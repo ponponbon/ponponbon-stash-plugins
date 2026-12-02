@@ -26,7 +26,7 @@
   name: performer_cleanup
   metadata:
     description: "One-time performer cleanup that merges, links, fills scenes, flags duplicates and sets Identify defaults"
-  version: "2.1-22c929d"
-  date: "2026-11-07 20:09:57"
+  version: "2.2-262c467"
+  date: "2026-12-02 20:44:57"
   path: performer_cleanup.zip
-  sha256: f0771c2b3db605ffb2b49faa9374faa1a82220b02f19f4597c0a75bdaf822490
+  sha256: 5c41d96f77c068653ba6031a5c57cf89753d43a5d71f67ce671057acbb416ea6
