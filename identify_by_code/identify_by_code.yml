@@ -1,0 +1,39 @@
+name: "Identify by Code"
+description: >-
+  Identifies scenes that have no stash ID by searching stash-box for the code in
+  the filename (e.g. PYM-547), like a manual Tagger search. Applies a result only
+  when exactly one result has that exact code, and follows your saved Identify
+  defaults (sources, field strategies, create-missing, cover image). Run Preview first.
+version: "1.0"
+url: https://github.com/ponponbon/ponponbon-stash-plugins
+
+exec:
+  - python3
+  - "{pluginDir}/identify_by_code.py"
+
+interface: raw
+
+tasks:
+  - name: "Preview"
+    description: Search every unidentified scene and log what would change. Writes nothing.
+    defaultArgs:
+      mode: "preview"
+
+  - name: "Identify by Code"
+    description: Search and apply the unambiguous matches.
+    defaultArgs:
+      mode: "apply"
+
+settings:
+  match_tag:
+    displayName: Tag for matched scenes
+    description: Added to every scene this plugin identifies so you can review them. Defaults to "Identified by Code".
+    type: STRING
+
+  submit_fingerprints:
+    displayName: Submit fingerprints to stash-box after matching
+    description: >-
+      Off by default. Sends matched files' fingerprints to the stash-box so native
+      Identify (yours and everyone else's) matches them next time. Split parts
+      (pt1, cd2...) are never submitted.
+    type: BOOLEAN
