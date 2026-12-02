@@ -46,5 +46,5 @@ settings:
 
   review_tag:
     displayName: Possible duplicate tag
-    description: Tag added to performers that may be duplicates. Defaults to "Review: Possible Duplicate".
+    description: 'Tag added to performers that may be duplicates. Defaults to "Review: Possible Duplicate".'
     type: STRING
