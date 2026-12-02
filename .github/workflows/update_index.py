@@ -14,12 +14,14 @@ descriptions = {
     "extrafanart_gallery": "Links extrafanart folders to parent scene galleries",
     "performer_name_sync": "Sets romanized performer names from JavStash and enriches from StashDB",
     "performer_cleanup": "One-time performer cleanup that merges, links, fills scenes, flags duplicates and sets Identify defaults",
+    "identify_by_code": "Identifies unmatched scenes by searching stash-box for the code in the filename",
 }
 names = {
     "merge_multipart":     "merge_multipart",
     "extrafanart_gallery": "extrafanart_gallery",
     "performer_name_sync": "performer_name_sync",
     "performer_cleanup": "performer_cleanup",
+    "identify_by_code": "identify_by_code",
 }
 
 if plugin_id not in descriptions:
