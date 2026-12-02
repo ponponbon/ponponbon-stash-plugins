@@ -369,9 +369,7 @@ query SearchPerformer($term: String!) {
 }
 """
 
-STASHBOX_FIND_SCENE_QUERY = """
-query FindScene($id: ID!) {
-    findScene(id: $id) {
+STASHBOX_SCENE_FIELDS = """
         id
         title
         performers {
@@ -402,9 +400,27 @@ query FindScene($id: ID!) {
                 urls { url site { name } }
             }
         }
-    }
-}
 """
+
+STASHBOX_FIND_SCENE_QUERY = (
+    "query FindScene($id: ID!) {\n    findScene(id: $id) {"
+    + STASHBOX_SCENE_FIELDS + "    }\n}\n"
+)
+
+# Scenes fetched per stash-box request in Step 3. One aliased GraphQL query per
+# batch instead of one request (plus delay) per scene: ~1500 scenes goes from
+# ~1.5 hours to a couple of minutes.
+STASHBOX_SCENE_BATCH = 25
+
+
+def build_batch_scene_query(count):
+    """Aliased query fetching `count` scenes: s0: findScene(id: $id0) {...}, ..."""
+    params = ", ".join(f"$id{i}: ID!" for i in range(count))
+    body = "\n".join(
+        f"    s{i}: findScene(id: $id{i}) {{{STASHBOX_SCENE_FIELDS}    }}"
+        for i in range(count)
+    )
+    return f"query FindScenes({params}) {{\n{body}\n}}\n"
 
 
 # ---------------------------------------------------------------------------
@@ -1262,6 +1278,48 @@ def fetch_stashbox_scene(scene_stash_id, endpoint, api_key):
     return None
 
 
+def prefetch_stashbox_scenes(scenes, stashbox_configs, batch_size=STASHBOX_SCENE_BATCH,
+                             request=None, sleep=time.sleep):
+    """Fetch every stash-box scene referenced by `scenes`, batch_size per request.
+    Returns {(norm_endpoint, stash_id): scene dict or None}. A failed batch is
+    retried one scene at a time so a single bad ID can't sink the others."""
+    request = request or graphql_request
+    wanted = {}  # norm_endpoint -> ordered unique stash ids
+    for scene in scenes:
+        for sid in scene.get("stash_ids") or []:
+            ep = norm_endpoint(sid.get("endpoint", ""))
+            if ep in stashbox_configs and sid.get("stash_id"):
+                wanted.setdefault(ep, {})[sid["stash_id"]] = None
+
+    results = {}
+    total = sum(len(ids) for ids in wanted.values())
+    done = 0
+    for ep, ids in wanted.items():
+        cfg = stashbox_configs[ep]
+        url = ensure_graphql(cfg["endpoint"])
+        ids = list(ids)
+        for start in range(0, len(ids), batch_size):
+            chunk = ids[start:start + batch_size]
+            if done:
+                sleep(STASHBOX_DELAY)
+            data = request(build_batch_scene_query(len(chunk)),
+                           {f"id{i}": sid for i, sid in enumerate(chunk)},
+                           url, cfg["api_key"])
+            if data is None:
+                log_warn(f"  Batch fetch from {cfg['endpoint']} failed, retrying one by one")
+                for sid in chunk:
+                    sleep(STASHBOX_DELAY)
+                    one = request(STASHBOX_FIND_SCENE_QUERY, {"id": sid}, url, cfg["api_key"])
+                    results[(ep, sid)] = (one or {}).get("findScene")
+            else:
+                for i, sid in enumerate(chunk):
+                    results[(ep, sid)] = data.get(f"s{i}")
+            done += len(chunk)
+            log(f"  Fetched {done}/{total} scene(s) from stash-box")
+            log_progress(0.5 * done / max(total, 1))
+    return results
+
+
 def process_scenes(stash, stashbox_configs, dry_run=False):
     """Add stash-box performers missing from identified scenes. Performers are
     matched by stash ID only; unknown ones are created from stash-box."""
@@ -1285,9 +1343,12 @@ def process_scenes(stash, stashbox_configs, dry_run=False):
         log("No identified scenes found. Nothing to do.")
         return stats
 
+    log("Fetching scene performers from stash-box...")
+    sb_scenes = prefetch_stashbox_scenes(scenes, stashbox_configs)
+
     total = len(scenes)
     for idx, scene in enumerate(scenes):
-        log_progress(idx / max(total, 1))
+        log_progress(0.5 + 0.5 * idx / max(total, 1))
         scene_id = scene["id"]
         scene_title = scene.get("title") or f"(Scene {scene_id})"
         scene_stash_ids = scene.get("stash_ids") or []
@@ -1315,8 +1376,7 @@ def process_scenes(stash, stashbox_configs, dry_run=False):
                 log_warn(f"  [{scene_title}] No stash-box config found for endpoint: {sb_endpoint}")
                 continue
 
-            time.sleep(STASHBOX_DELAY)
-            sb_scene = fetch_stashbox_scene(sb_scene_id, sb_config["endpoint"], sb_config["api_key"])
+            sb_scene = sb_scenes.get((sb_norm, sb_scene_id))
             if not sb_scene:
                 log_warn(f"  [{scene_title}] Could not fetch scene {sb_scene_id} from {sb_endpoint}")
                 stats["stashbox_errors"] += 1
