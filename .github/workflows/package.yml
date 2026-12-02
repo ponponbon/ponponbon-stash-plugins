@@ -10,6 +10,8 @@ on:
       - 'performer_name_sync/**'
       - 'performer_cleanup/**'
       - 'identify_by_code/**'
+      - '.github/workflows/**'
+  workflow_dispatch:
 
 jobs:
   detect:
@@ -69,14 +71,14 @@ jobs:
           echo "Total plugins to package: $COUNT"
 
           if [ "$COUNT" -eq 0 ]; then
-            echo "No recognised plugin folder changed."
-            exit 1
+            echo "No recognised plugin folder changed since the last package; nothing to do."
           fi
 
           echo "plugins=$PLUGINS" >> $GITHUB_OUTPUT
 
   package:
     needs: detect
+    if: needs.detect.outputs.plugins != '[]'
     runs-on: ubuntu-latest
     strategy:
       matrix:
